@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - LinguaTranslate{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <a href="{{ url_for('index') }}" class="auth-logo">
+                <i class="fa-solid fa-language"></i>
+                <span>LinguaTranslate</span>
+            </a>
+            <h2>Welcome Back</h2>
+            <p>Log in to access your translation dashboard and history.</p>
+        </div>
+
+        <form action="{{ url_for('login', next=request.args.get('next', '')) }}" method="POST" class="auth-form" id="login-form">
+            <div class="form-group">
+                <label for="identifier"><i class="fa-solid fa-user"></i> Email or Username</label>
+                <input type="text" id="identifier" name="identifier" class="form-control" placeholder="Email or Username" value="{{ identifier or '' }}" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <div class="label-with-action">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <a href="{{ url_for('forgot_password') }}" class="forgot-link">Forgot Password?</a>
+                </div>
+                <div class="password-input-wrapper">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="••••••••" required>
+                    <button type="button" class="toggle-password" data-target="password">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group form-check">
+                <label class="checkbox-container">
+                    <input type="checkbox" name="remember" id="remember" value="1">
+                    <span class="checkmark"></span>
+                    <span>Remember me on this device</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <i class="fa-solid fa-right-to-bracket"></i> Log In
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Create New Account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

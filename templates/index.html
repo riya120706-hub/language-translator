@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}LinguaTranslate - Break Language Barriers Instantly{% endblock %}
+
+{% block public_content %}
+<!-- Hero Section -->
+<section class="hero-section" id="home">
+    <div class="container hero-container">
+        <div class="hero-content">
+            <span class="hero-badge"><i class="fa-solid fa-sparkles"></i> Next-Gen Translation Platform</span>
+            <h1 class="hero-title">Break Language <span class="gradient-text">Barriers</span></h1>
+            <p class="hero-subtitle">
+                Translate text instantly across multiple languages with a simple, fast and powerful translation platform.
+            </p>
+            <div class="hero-actions">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('translate') }}" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-language"></i> Start Translating
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-lg">
+                        <i class="fa-solid fa-gauge-high"></i> Go to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-language"></i> Start Translating
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg">
+                        <i class="fa-solid fa-user-plus"></i> Create Free Account
+                    </a>
+                {% endif %}
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat-item">
+                    <span class="stat-num">21+</span>
+                    <span class="stat-lbl">Languages Supported</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="stat-num">100%</span>
+                    <span class="stat-lbl">Free & Secure</span>
+                </div>
+                <div class="hero-stat-item">
+                    <span class="stat-num">⚡ Instant</span>
+                    <span class="stat-lbl">API Response</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-card-preview">
+                <div class="preview-header">
+                    <div class="dots">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                    </div>
+                    <span class="preview-title"><i class="fa-solid fa-bolt"></i> Live Translation Engine</span>
+                </div>
+                <div class="preview-body">
+                    <div class="preview-panel left">
+                        <span class="lang-tag">English (US)</span>
+                        <p class="preview-text">Welcome to LinguaTranslate! Experience real-time translation across 21 global languages.</p>
+                    </div>
+                    <div class="preview-swap">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </div>
+                    <div class="preview-panel right">
+                        <span class="lang-tag">Hindi (हिंदी)</span>
+                        <p class="preview-text translated">लिंगुआट्रांसलेट में आपका स्वागत है! 21 वैश्विक भाषाओं में रीयल-टाइम अनुवाद का अनुभव करें।</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-tag">Key Features</span>
+            <h2 class="section-title">Everything You Need for Seamless Translation</h2>
+            <p class="section-subtitle">Packed with powerful tools designed to make cross-language communication effortless.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon icon-blue">
+                    <i class="fa-solid fa-earth-americas"></i>
+                </div>
+                <h3>🌍 Multiple Languages</h3>
+                <p>Support for 21 major languages including English, Hindi, Telugu, Tamil, French, Spanish, Japanese, Arabic, and more.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon icon-purple">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <h3>⚡ Instant Translation</h3>
+                <p>Lightning-fast translation powered by live MyMemory translation APIs with high accuracy and low latency.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon icon-green">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <h3>🔐 Secure Accounts</h3>
+                <p>Industry-standard password hashing and isolated session management to keep your account safe.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon icon-orange">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <h3>📚 Translation History</h3>
+                <p>Automatically save your translations. Search, filter, and review previous translations whenever you need them.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon icon-teal">
+                    <i class="fa-solid fa-volume-high"></i>
+                </div>
+                <h3>🔊 Text-to-Speech</h3>
+                <p>Listen to translations aloud using native browser audio synthesis to master correct pronunciation.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon icon-pink">
+                    <i class="fa-regular fa-copy"></i>
+                </div>
+                <h3>📋 One-Click Copy</h3>
+                <p>Quickly copy translated results directly to your system clipboard with visual confirmation feedback.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section" id="about">
+    <div class="container about-container">
+        <div class="about-image-card">
+            <div class="glass-card-inner">
+                <i class="fa-solid fa-globe globe-icon"></i>
+                <h4>Connecting People Globally</h4>
+                <p>Language should unite us, not divide us. LinguaTranslate brings fast translation to everyone.</p>
+            </div>
+        </div>
+        <div class="about-content">
+            <span class="section-tag">About LinguaTranslate</span>
+            <h2 class="section-title">Bridging Languages with Modern Web Technology</h2>
+            <p>
+                LinguaTranslate is a modern full-stack web platform built to simplify real-time translation between major world languages. 
+                Whether you are studying foreign languages, communicating across borders, or working on global projects, LinguaTranslate gives you instant access to reliable translations, historical records, and speech audio playback.
+            </p>
+            <ul class="about-list">
+                <li><i class="fa-solid fa-circle-check"></i> Real API integration without hardcoded fallback strings</li>
+                <li><i class="fa-solid fa-circle-check"></i> Dedicated user history management with full search & filter capabilities</li>
+                <li><i class="fa-solid fa-circle-check"></i> Dark & Light mode customization with instant persistence</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">
+                <i class="fa-solid fa-arrow-right"></i> Get Started Free
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Banner -->
+<section class="cta-section">
+    <div class="container text-center">
+        <h2>Ready to start translating?</h2>
+        <p>Join thousands of users translating text instantly with LinguaTranslate today.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-light btn-lg">
+            <i class="fa-solid fa-rocket"></i> Create Account Now
+        </a>
+    </div>
+</section>
+{% endblock %}

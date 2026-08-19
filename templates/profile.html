@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}User Profile - LinguaTranslate{% endblock %}
+
+{% block content %}
+<div class="profile-page-wrapper">
+    <div class="page-header">
+        <h2><i class="fa-solid fa-user-gear"></i> Account Profile</h2>
+        <p>Manage your personal information, security preferences, and account settings.</p>
+    </div>
+
+    <div class="profile-grid">
+        <!-- Left: Profile Summary Card -->
+        <div class="profile-card summary-card">
+            <div class="profile-avatar-large">
+                {{ current_user.name[0] | upper }}
+            </div>
+            <h3 class="profile-name">{{ current_user.name }}</h3>
+            <span class="profile-username">@{{ current_user.username }}</span>
+            <div class="profile-badge"><i class="fa-solid fa-shield-check"></i> Verified Account</div>
+
+            <div class="profile-meta">
+                <div class="meta-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>{{ current_user.email }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Member since {{ current_user.created_at.strftime('%B %Y') if current_user.created_at else 'Recently' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Forms -->
+        <div class="profile-forms-wrapper">
+            <!-- Edit Profile Form -->
+            <div class="section-card">
+                <div class="card-header">
+                    <div class="header-title">
+                        <i class="fa-solid fa-user-pen"></i>
+                        <h3>Edit Personal Information</h3>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('profile') }}" method="POST">
+                        <input type="hidden" name="action" value="update_info">
+                        
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" class="form-control" value="{{ current_user.name }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col">
+                                <label for="username">Username</label>
+                                <input type="text" id="username" name="username" class="form-control" value="{{ current_user.username }}" required minlength="3">
+                            </div>
+                            <div class="form-group col">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Change Password Form -->
+            <div class="section-card margin-top">
+                <div class="card-header">
+                    <div class="header-title">
+                        <i class="fa-solid fa-lock"></i>
+                        <h3>Change Password</h3>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('profile') }}" method="POST">
+                        <input type="hidden" name="action" value="change_password">
+
+                        <div class="form-group">
+                            <label for="current_password">Current Password</label>
+                            <input type="password" id="current_password" name="current_password" class="form-control" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col">
+                                <label for="new_password">New Password</label>
+                                <input type="password" id="new_password" name="new_password" class="form-control" required minlength="6">
+                            </div>
+                            <div class="form-group col">
+                                <label for="confirm_new_password">Confirm New Password</label>
+                                <input type="password" id="confirm_new_password" name="confirm_new_password" class="form-control" required minlength="6">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-key"></i> Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Danger Zone / Delete Account -->
+            <div class="section-card danger-card margin-top">
+                <div class="card-header">
+                    <div class="header-title text-danger">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <h3>Danger Zone</h3>
+                    </div>
+                </div>
+                <div class="card-body flex-between align-center">
+                    <div>
+                        <h4 class="margin-0">Delete Account</h4>
+                        <p class="text-muted margin-0">Permanently delete your account and remove all translation history records.</p>
+                    </div>
+                    <button type="button" id="delete-account-btn" class="btn btn-danger">
+                        <i class="fa-solid fa-user-xmark"></i> Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Account Deletion Confirmation Modal -->
+<div id="delete-account-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+        <div class="modal-header text-danger">
+            <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+            <h3>Delete Account Permanently?</h3>
+        </div>
+        <div class="modal-body">
+            <p>This action is <strong>irreversible</strong>. All your saved translations and account settings will be erased immediately.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" id="del-cancel-btn" class="btn btn-outline">Cancel</button>
+            <form action="{{ url_for('delete_account') }}" method="POST" style="display:inline;">
+                <button type="submit" class="btn btn-danger">Yes, Delete My Account</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const deleteBtn = document.getElementById('delete-account-btn');
+        const modal = document.getElementById('delete-account-modal');
+        const cancelBtn = document.getElementById('del-cancel-btn');
+
+        if (deleteBtn && modal && cancelBtn) {
+            deleteBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+            cancelBtn.addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+        }
+    });
+</script>
+{% endblock %}

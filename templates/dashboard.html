@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - LinguaTranslate{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Hero / Action Banner -->
+    <div class="dashboard-banner">
+        <div class="banner-text">
+            <h2>Instant Language Translation Platform</h2>
+            <p>Translate text seamlessly across 21 global languages with real-time translation and text-to-speech audio.</p>
+        </div>
+        <div class="banner-action">
+            <a href="{{ url_for('translate') }}" class="btn btn-light btn-lg">
+                <i class="fa-solid fa-language"></i> Open Translator
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon icon-blue">
+                <i class="fa-solid fa-language"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ total_translations }}</span>
+                <span class="stat-label">Total Translations</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-purple">
+                <i class="fa-solid fa-globe"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ languages_used }}</span>
+                <span class="stat-label">Languages Used</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-green">
+                <i class="fa-solid fa-calendar-day"></i>
+            </div>
+            <div class="stat-details">
+                <span class="stat-value">{{ translations_today }}</span>
+                <span class="stat-label">Translations Today</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="section-card">
+        <div class="card-header">
+            <div class="header-title">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>Recent Translations</h3>
+            </div>
+            <a href="{{ url_for('history') }}" class="btn btn-sm btn-outline">
+                View All History <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="card-body">
+            {% if recent_translations %}
+                <div class="recent-list">
+                    {% for item in recent_translations %}
+                        <div class="recent-item">
+                            <div class="recent-item-header">
+                                <div class="lang-badge-group">
+                                    <span class="lang-badge source">{{ lang_map.get(item.source_language, item.source_language|upper) }}</span>
+                                    <i class="fa-solid fa-right-long arrow-icon"></i>
+                                    <span class="lang-badge target">{{ lang_map.get(item.target_language, item.target_language|upper) }}</span>
+                                </div>
+                                <span class="recent-time">
+                                    <i class="fa-regular fa-clock"></i> {{ item.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                                </span>
+                            </div>
+
+                            <div class="recent-item-body">
+                                <div class="text-box original">
+                                    <span class="box-label">Original Text</span>
+                                    <p>{{ item.original_text }}</p>
+                                </div>
+                                <div class="text-box translated">
+                                    <span class="box-label">Translated Text</span>
+                                    <p>{{ item.translated_text }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-language"></i>
+                    </div>
+                    <h4>No translations yet</h4>
+                    <p>Start translating to build your personal translation history!</p>
+                    <a href="{{ url_for('translate') }}" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Start Your First Translation
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

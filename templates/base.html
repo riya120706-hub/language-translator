@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LinguaTranslate - Fast & Accurate Language Translation{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Immediate Theme Application Script (Prevents Theme Flash) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('lingua_theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <div class="toast-icon">
+                            {% if category == 'success' %}
+                                <i class="fa-solid fa-circle-check"></i>
+                            {% elif category == 'error' %}
+                                <i class="fa-solid fa-circle-xmark"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info"></i>
+                            {% endif %}
+                        </div>
+                        <div class="toast-message">{{ message }}</div>
+                        <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% if page_error %}
+        <div class="error-page-container">
+            <div class="error-card">
+                <i class="fa-solid fa-triangle-exclamation error-icon"></i>
+                <h2>{{ page_error }}</h2>
+                <p>Something went wrong or the page you are looking for does not exist.</p>
+                <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="fa-solid fa-house"></i> Return Home</a>
+            </div>
+        </div>
+    {% else %}
+        {% if current_user.is_authenticated %}
+            <!-- APP LAYOUT FOR LOGGED IN USERS -->
+            <div class="app-layout">
+                <!-- Sidebar -->
+                <aside class="sidebar" id="sidebar">
+                    <div class="sidebar-header">
+                        <a href="{{ url_for('dashboard') }}" class="brand-logo">
+                            <i class="fa-solid fa-language"></i>
+                            <span>LinguaTranslate</span>
+                        </a>
+                        <button class="mobile-close-btn" id="mobile-close-btn">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <nav class="sidebar-nav">
+                        <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a href="{{ url_for('translate') }}" class="nav-item {% if request.endpoint == 'translate' %}active{% endif %}">
+                            <i class="fa-solid fa-language"></i>
+                            <span>Translate</span>
+                        </a>
+                        <a href="{{ url_for('history') }}" class="nav-item {% if request.endpoint == 'history' %}active{% endif %}">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>History</span>
+                        </a>
+                        <a href="{{ url_for('profile') }}" class="nav-item {% if request.endpoint == 'profile' %}active{% endif %}">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Profile</span>
+                        </a>
+                        <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Settings</span>
+                        </a>
+                    </nav>
+
+                    <div class="sidebar-footer">
+                        <a href="{{ url_for('logout') }}" class="nav-item logout-item">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </aside>
+
+                <!-- Sidebar Overlay for Mobile -->
+                <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+                <!-- Main Content Area -->
+                <div class="main-content">
+                    <!-- Top Header -->
+                    <header class="topbar">
+                        <div class="topbar-left">
+                            <button class="hamburger-btn" id="hamburger-btn" aria-label="Toggle Sidebar">
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+                            <h1 class="topbar-welcome">Welcome back, <span class="highlight">{{ current_user.name }}</span>!</h1>
+                        </div>
+
+                        <div class="topbar-right">
+                            <!-- Dark/Light Theme Toggle -->
+                            <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Theme">
+                                <i class="fa-solid fa-sun icon-sun"></i>
+                                <i class="fa-solid fa-moon icon-moon"></i>
+                            </button>
+
+                            <!-- User Profile Avatar Pill -->
+                            <a href="{{ url_for('profile') }}" class="user-pill">
+                                <div class="user-avatar">
+                                    {{ current_user.name[0] | upper }}
+                                </div>
+                                <span class="user-name-text">{{ current_user.name.split()[0] }}</span>
+                            </a>
+                        </div>
+                    </header>
+
+                    <!-- Dynamic Page Body -->
+                    <main class="page-container">
+                        {% block content %}{% endblock %}
+                    </main>
+                </div>
+            </div>
+        {% else %}
+            <!-- PUBLIC LAYOUT FOR LANDING / AUTH PAGES -->
+            <div class="public-layout">
+                <header class="public-navbar">
+                    <div class="container navbar-container">
+                        <a href="{{ url_for('index') }}" class="brand-logo">
+                            <i class="fa-solid fa-language"></i>
+                            <span>LinguaTranslate</span>
+                        </a>
+
+                        <nav class="public-nav-links" id="public-nav-links">
+                            <a href="{{ url_for('index') }}#home" class="nav-link">Home</a>
+                            <a href="{{ url_for('index') }}#features" class="nav-link">Features</a>
+                            <a href="{{ url_for('index') }}#about" class="nav-link">About</a>
+                        </nav>
+
+                        <div class="public-nav-actions">
+                            <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Theme">
+                                <i class="fa-solid fa-sun icon-sun"></i>
+                                <i class="fa-solid fa-moon icon-moon"></i>
+                            </button>
+                            <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+                            <a href="{{ url_for('register') }}" class="btn btn-primary">Sign Up</a>
+                            <button class="hamburger-btn public-hamburger" id="public-hamburger" aria-label="Toggle Navigation">
+                                <i class="fa-solid fa-bars"></i>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="public-main">
+                    {% block public_content %}{% endblock %}
+                </main>
+
+                <!-- Footer -->
+                <footer class="public-footer">
+                    <div class="container footer-container">
+                        <div class="footer-brand">
+                            <a href="{{ url_for('index') }}" class="brand-logo">
+                                <i class="fa-solid fa-language"></i>
+                                <span>LinguaTranslate</span>
+                            </a>
+                            <p>Break language barriers instantly with fast, secure, and reliable translations powered by modern AI APIs.</p>
+                        </div>
+                        <div class="footer-links">
+                            <h4>Quick Links</h4>
+                            <ul>
+                                <li><a href="{{ url_for('index') }}#home">Home</a></li>
+                                <li><a href="{{ url_for('index') }}#features">Features</a></li>
+                                <li><a href="{{ url_for('index') }}#about">About</a></li>
+                                <li><a href="{{ url_for('login') }}">Login</a></li>
+                                <li><a href="{{ url_for('register') }}">Sign Up</a></li>
+                            </ul>
+                        </div>
+                        <div class="footer-links">
+                            <h4>Features</h4>
+                            <ul>
+                                <li><a href="{{ url_for('index') }}#features">21+ Languages</a></li>
+                                <li><a href="{{ url_for('index') }}#features">Instant Translation</a></li>
+                                <li><a href="{{ url_for('index') }}#features">Text-to-Speech</a></li>
+                                <li><a href="{{ url_for('index') }}#features">Translation History</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="footer-bottom">
+                        <div class="container">
+                            <p>&copy; {{ now.year }} LinguaTranslate. All rights reserved.</p>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- JavaScript Files -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

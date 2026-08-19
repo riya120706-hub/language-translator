@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Translate - LinguaTranslate{% endblock %}
+
+{% block content %}
+<div class="translate-page-wrapper">
+    <div class="translate-header">
+        <h2><i class="fa-solid fa-language"></i> Translation Engine</h2>
+        <p>Select languages, type your text, and click Translate for real-time results.</p>
+    </div>
+
+    <div class="translator-container">
+        <!-- LEFT PANEL: Source -->
+        <div class="translator-panel source-panel">
+            <div class="panel-header">
+                <span class="panel-title"><i class="fa-solid fa-pen-to-square"></i> Translate From</span>
+                <div class="select-wrapper">
+                    <select id="source-lang" class="lang-select">
+                        {% for lang in supported_languages %}
+                            <option value="{{ lang.code }}" {% if lang.code == 'en' %}selected{% endif %}>
+                                {{ lang.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <textarea id="source-text" class="translate-textarea" placeholder="Enter text to translate..." maxlength="5000"></textarea>
+            </div>
+
+            <div class="panel-footer">
+                <span id="char-counter" class="char-count">0 / 5000</span>
+                <button type="button" id="clear-source-btn" class="btn-icon" title="Clear Text">
+                    <i class="fa-solid fa-trash-can"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- CENTER: Language Swap Controls -->
+        <div class="translator-controls">
+            <button type="button" id="swap-lang-btn" class="swap-btn" title="Swap Source & Target Languages">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </button>
+        </div>
+
+        <!-- RIGHT PANEL: Target -->
+        <div class="translator-panel target-panel">
+            <div class="panel-header">
+                <span class="panel-title"><i class="fa-solid fa-globe"></i> Translate To</span>
+                <div class="select-wrapper">
+                    <select id="target-lang" class="lang-select">
+                        {% for lang in supported_languages %}
+                            <option value="{{ lang.code }}" {% if lang.code == 'hi' %}selected{% endif %}>
+                                {{ lang.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div id="target-text-container" class="output-container">
+                    <div id="target-placeholder" class="output-placeholder">
+                        <i class="fa-solid fa-language"></i>
+                        <p>Translation will appear here...</p>
+                    </div>
+                    <div id="target-text" class="translated-output-text" contenteditable="false"></div>
+                    <div id="loading-spinner" class="loading-overlay hidden">
+                        <div class="spinner"></div>
+                        <span>Translating text...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footer">
+                <div class="output-actions">
+                    <button type="button" id="copy-btn" class="btn-action" title="Copy Translation" disabled>
+                        <i class="fa-regular fa-copy"></i> <span id="copy-text">Copy</span>
+                    </button>
+                    <button type="button" id="listen-btn" class="btn-action" title="Listen to Translation" disabled>
+                        <i class="fa-solid fa-volume-high"></i> <span id="listen-text">Listen</span>
+                    </button>
+                </div>
+                <button type="button" id="clear-target-btn" class="btn-icon" title="Clear Output">
+                    <i class="fa-solid fa-xmark"></i> Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translate Action Button -->
+    <div class="translate-action-bar">
+        <button type="button" id="translate-btn" class="btn btn-primary btn-xl">
+            <i class="fa-solid fa-bolt"></i> Translate Text
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+{% endblock %}

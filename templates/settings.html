@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - LinguaTranslate{% endblock %}
+
+{% block content %}
+<div class="settings-page-wrapper">
+    <div class="page-header">
+        <h2><i class="fa-solid fa-sliders"></i> Application Settings</h2>
+        <p>Customize your visual theme and application preferences.</p>
+    </div>
+
+    <div class="settings-grid">
+        <!-- Theme & Appearance -->
+        <div class="section-card">
+            <div class="card-header">
+                <div class="header-title">
+                    <i class="fa-solid fa-palette"></i>
+                    <h3>Appearance</h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="setting-item flex-between align-center">
+                    <div class="setting-info">
+                        <h4>Dark Mode Theme</h4>
+                        <p>Switch between light and dark visual mode for comfortable viewing.</p>
+                    </div>
+                    <div class="setting-action">
+                        <label class="switch">
+                            <input type="checkbox" id="settings-theme-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="theme-preset-grid margin-top">
+                    <div class="theme-option-card light-preview" id="theme-light-card">
+                        <div class="preview-box">
+                            <span class="preview-header-bar"></span>
+                            <span class="preview-content-line"></span>
+                            <span class="preview-content-line short"></span>
+                        </div>
+                        <span><i class="fa-solid fa-sun"></i> Light Mode</span>
+                    </div>
+
+                    <div class="theme-option-card dark-preview" id="theme-dark-card">
+                        <div class="preview-box">
+                            <span class="preview-header-bar"></span>
+                            <span class="preview-content-line"></span>
+                            <span class="preview-content-line short"></span>
+                        </div>
+                        <span><i class="fa-solid fa-moon"></i> Dark Mode</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Speech & Audio Settings -->
+        <div class="section-card margin-top">
+            <div class="card-header">
+                <div class="header-title">
+                    <i class="fa-solid fa-volume-high"></i>
+                    <h3>Text-To-Speech Preferences</h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h4>Speech Rate (Speed)</h4>
+                        <p>Adjust how fast text-to-speech audio reads translated output.</p>
+                    </div>
+                    <div class="setting-action margin-top-sm">
+                        <input type="range" id="speech-rate-slider" min="0.5" max="1.5" step="0.1" value="1.0" class="range-slider">
+                        <div class="range-labels flex-between">
+                            <span>0.5x (Slow)</span>
+                            <span id="speech-rate-val">1.0x (Normal)</span>
+                            <span>1.5x (Fast)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About & Platform Info -->
+        <div class="section-card margin-top">
+            <div class="card-header">
+                <div class="header-title">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <h3>Platform Information</h3>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="info-row flex-between">
+                    <span>Application Version</span>
+                    <strong>v1.0.0 (Production Build)</strong>
+                </div>
+                <div class="info-row flex-between margin-top-sm">
+                    <span>Translation API Engine</span>
+                    <strong>MyMemory Translation API</strong>
+                </div>
+                <div class="info-row flex-between margin-top-sm">
+                    <span>Audio Engine</span>
+                    <strong>HTML5 Web Speech Synthesis API</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const settingsToggle = document.getElementById('settings-theme-toggle');
+        const lightCard = document.getElementById('theme-light-card');
+        const darkCard = document.getElementById('theme-dark-card');
+        const rateSlider = document.getElementById('speech-rate-slider');
+        const rateVal = document.getElementById('speech-rate-val');
+
+        function updateSettingsUI() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            if (settingsToggle) settingsToggle.checked = (currentTheme === 'dark');
+            
+            if (lightCard && darkCard) {
+                if (currentTheme === 'dark') {
+                    darkCard.classList.add('selected');
+                    lightCard.classList.remove('selected');
+                } else {
+                    lightCard.classList.add('selected');
+                    darkCard.classList.remove('selected');
+                }
+            }
+        }
+
+        updateSettingsUI();
+
+        if (settingsToggle) {
+            settingsToggle.addEventListener('change', () => {
+                const newTheme = settingsToggle.checked ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('lingua_theme', newTheme);
+                updateSettingsUI();
+                if (window.showToast) window.showToast(`Theme switched to ${newTheme} mode`, 'info');
+            });
+        }
+
+        if (lightCard) {
+            lightCard.addEventListener('click', () => {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('lingua_theme', 'light');
+                updateSettingsUI();
+            });
+        }
+
+        if (darkCard) {
+            darkCard.addEventListener('click', () => {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('lingua_theme', 'dark');
+                updateSettingsUI();
+            });
+        }
+
+        // Speech rate preference
+        const savedRate = localStorage.getItem('lingua_tts_rate') || '1.0';
+        if (rateSlider && rateVal) {
+            rateSlider.value = savedRate;
+            rateVal.textContent = `${parseFloat(savedRate).toFixed(1)}x`;
+
+            rateSlider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                rateVal.textContent = `${parseFloat(val).toFixed(1)}x`;
+                localStorage.setItem('lingua_tts_rate', val);
+            });
+        }
+    });
+</script>
+{% endblock %}
